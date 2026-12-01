@@ -1,43 +1,62 @@
 models:
   - name: stg_job_postings
     description: >
-      One row per posting per scrape day - a job re-scraped across days keeps
-      every row. 691,950 rows after the door-drop (the scraper's own error flag).
+      Job postings with scraper-error rows excluded. A posting re-scraped on a
+      later day remains as a separate row.
     columns:
       - name: job_id
-        description: The scraper's posting id. Not unique at this grain - one row per posting per scrape day.
-      - name: search_term
-        description: The role the scraper searched for; three values by construction.
-      - name: search_date
-        description: Scrape day.
-      - name: search_at
-        description: Scrape timestamp (search_time renamed).
-      - name: search_location
-        description: Location parameter the scraper searched under.
+        description: Scraper-assigned posting identifier; may repeat across scrape days.
       - name: job_title
-        description: Posting title as scraped.
+        description: Posting title as provided by the source.
       - name: company_name
-        description: Employer name, trimmed.
+        description: Employer name with surrounding whitespace removed.
       - name: job_location
-        description: Posting location as scraped.
+        description: Posting location as provided by the source.
       - name: job_via
-        description: Posting platform (job_via with the 'via ' scraper artifact stripped, ~6.3k rows).
-      - name: job_schedule_type
-        description: As scraped; 12,252 nulls stay null - documented, not fixed.
-      - name: job_work_from_home
-        description: True when the posting is flagged remote.
+        description: Posting platform with the leading "via" artifact removed.
       - name: job_posted_at
-        description: Raw relative posted time ('10 hours ago'), kept unparsed - search_date carries the time axis; parsing it is a supporter exercise.
-      - name: job_salary
-        description: Raw salary text, unparsed for now.
+        description: Relative posting time as provided by the source.
+      - name: job_schedule_type
+        description: Schedule type as provided by the source.
+      - name: job_work_from_home
+        description: Whether the source flags the posting as remote.
       - name: job_extensions_raw
-        description: Raw extensions JSON - the benefits flags live in here, unparsed for now.
+        description: Raw extensions JSON used to derive benefit flags.
+      - name: job_detected_extensions_raw
+        description: Raw detected-extensions JSON from the source.
+      - name: search_at
+        description: Scrape timestamp, renamed from search_time.
+      - name: search_date
+        description: Date of the scrape.
+      - name: search_term
+        description: Role or keyword used to search for the posting.
+      - name: search_location
+        description: Location parameter used for the search.
+      - name: job_salary
+        description: Raw salary text as provided by the source.
+      - name: salary_min
+        description: Parsed lower salary bound, with K and M suffixes expanded.
+      - name: salary_max
+        description: Parsed upper salary bound, with K and M suffixes expanded.
+      - name: salary_avg
+        description: Midpoint of the parsed salary bounds.
+      - name: salary_period
+        description: Extracted salary period, such as year, hour, month, day, or week.
+      - name: salary_currency
+        description: Leading currency marker, defaulting to USD when salary text has no marker.
+      - name: has_no_degree_mentioned
+        description: Whether the extensions include "No degree mentioned".
+      - name: has_health_insurance
+        description: Whether the extensions include "Health insurance".
+      - name: has_dental_insurance
+        description: Whether the extensions include "Dental insurance".
+      - name: has_paid_time_off
+        description: Whether the extensions include "Paid time off".
 
   - name: stg_job_skills
     description: >
-      One row per (job_id, skill_keyword), straight off the raw table.
-      A skill_id repeats on a job when the posting names it two ways (spark, pyspark).
-      Deliberately boring; rename, order, trim is the discipline working.
+      Job skills from the raw table, with surrounding whitespace removed from
+      skill keywords.
     columns:
       - name: job_id
         description: Every row's parent exists in stg_job_postings - the export's join guarantees it.
