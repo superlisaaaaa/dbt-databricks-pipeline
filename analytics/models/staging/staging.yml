@@ -10,7 +10,7 @@ models:
         description: The role the scraper searched for; three values by construction.
       - name: search_date
         description: Scrape day.
-      - name: searched_at
+      - name: search_at
         description: Scrape timestamp (search_time renamed).
       - name: search_location
         description: Location parameter the scraper searched under.
@@ -20,7 +20,7 @@ models:
         description: Employer name, trimmed.
       - name: job_location
         description: Posting location as scraped.
-      - name: source_platform
+      - name: job_via
         description: Posting platform (job_via with the 'via ' scraper artifact stripped, ~6.3k rows).
       - name: job_schedule_type
         description: As scraped; 12,252 nulls stay null - documented, not fixed.
