@@ -1,3 +1,10 @@
+{% set extension_keywords = [
+    "No degree mentioned",
+    "Health insurance",
+    "Dental insurance",
+    "Paid time off"] 
+%}
+
 WITH source as (
 select * 
 from {{ source('jobs', 'raw_job_postings') }}
@@ -15,12 +22,19 @@ job_posted_at,
 job_salary,
 job_schedule_type,
 job_work_from_home,
-job_extensions_raw,
+job_extensions_raw, 
 job_detected_extensions_raw,
 search_time AS search_at,
 search_date,
 search_term,
-search_location
+search_location,
+{% for keyword in extension_keywords -%}
+ARRAY_CONTAINS(
+    FROM_JSON(job_extensions_raw,'array<string>') ,
+    "{{keyword}}")
+    AS has_{{keyword | lower | replace(' ','_') }}
+{{- "," if not loop.last}} 
+{%- endfor %}n 
 from source)
 
 select * from cleaned

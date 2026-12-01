@@ -9,7 +9,9 @@ models:
   analytics:
     +persist_docs:
       relation: true
-      columns: true 
+      columns: true
     staging:
       +materialized: view
       +schema: staging
+flags:
+  require_generic_test_arguments_property: true
