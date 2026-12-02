@@ -1,1 +1,1 @@
-drop schema 
+drop table if exists dev.default.skill_categories
