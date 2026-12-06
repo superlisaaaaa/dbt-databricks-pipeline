@@ -6,7 +6,7 @@ models:
     columns:
       - name: job_id
         description: Scraper-assigned posting identifier; may repeat across scrape days.
-        data_test:
+        data_tests:
           - not_null
       - name: job_title
         description: Posting title as provided by the source.
@@ -82,3 +82,19 @@ models:
         description: Skill key; the human-readable text rides in skill_keyword.
       - name: skill_keyword
         description: Skill text as extracted, trimmed.
+
+unit_tests:
+  - name: test_parse_salary_shape
+    description: "This handles the parsing of salary text into its components, and is a good place to add new test cases for new salary formats."
+    model: stg_job_postings
+    given:
+      - input: source ('jobs', 'raw_job_postings')
+        rows:
+          - {job_id: '1', job_salary: '$100k-$186k per year'}
+          - {job_id: '2', job_salary: '32.50 an hour'}
+          - {job_id: '3', job_salary: null}
+    expect:
+      rows:
+          - {job_id: '1', salary_min: 100000, salary_max: 186000}
+          - {job_id: '2', salary_min: 32.50, salary_max: 32.50}
+          - {job_id: '3', salary_min: null, salary_max: null}
