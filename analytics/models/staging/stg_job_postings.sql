@@ -8,7 +8,8 @@
 WITH source as (
 select * 
 from {{ source('jobs', 'raw_job_postings') }}
-where error is not TRUE),
+where error is not TRUE
+AND job_id is not null),
 
 cleaned as(
 
