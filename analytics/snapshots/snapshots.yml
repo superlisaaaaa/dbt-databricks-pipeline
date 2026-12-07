@@ -1,0 +1,12 @@
+snapshots:
+  - name: job_postings_snapshot
+    relation: ref('stg_job_postings_current')
+    description: "Snapshot of the latest scrape per job posting."
+    config:
+      schema: snapshots
+      strategy: check
+      unique_key: job_id
+      check_cols:
+        - job_title
+        - company_name
+        - job_location
